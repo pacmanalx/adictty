@@ -1,8 +1,8 @@
-# Terminal Velocitty (Rust + GPUI Fork) 🖥️🦀⚡
+# adicTTY 🖥️🦀⚡
 
-> **About this fork:** [github.com/pacmanalx/velocitty](https://github.com/pacmanalx/velocitty) is [Carlos Felipe's Velocitty](https://github.com/carlosxfelipe/velocitty) plus support for the [Kli](https://github.com/pacmanalx/kli) agent, which is outside the scope of the original project. All credit for the terminal goes to Carlos and the original authors. If you do not use Kli, please use [the original](https://github.com/carlosxfelipe/velocitty). Versions are numbered after the one they are based on, such as `3.1.0+kli.1`.
+> **About this project:** adicTTY is a fork of [Carlos Felipe's Velocitty](https://github.com/carlosxfelipe/velocitty) plus support for the [Kli](https://github.com/pacmanalx/kli) agent, which is outside the scope of the original project. All credit for the terminal goes to Carlos and the original authors. If you do not use Kli, please use [the original](https://github.com/carlosxfelipe/velocitty). Versions are numbered after the one they are based on, such as `3.1.0+kli.1`.
 >
-> This fork was started from version 3.1.0 on 2026-12-22. It shares its settings folder with the original: opening the original after choosing Kli here resets the preferences and may lose the AI session history.
+> This fork was started from Velocitty 3.1.0 on 2026-12-22. It can be installed next to the original: each app has its own settings folder. On first launch, adicTTY copies the settings of an existing Velocitty and leaves the originals untouched.
 
 > **Note:** The original repository ([github.com/carlosxfelipe/velocitty](https://github.com/carlosxfelipe/velocitty)) is a **fork rewritten from scratch in Rust** using **[GPUI](https://gpui.rs)** (`gpui.rs`), `alacritty_terminal`, and `portable-pty`, based on [Linux Mint's Velocitty](https://github.com/xapp-project/velocitty) (originally written in Python + GTK4/Libadwaita/VTE).
 
@@ -14,22 +14,24 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 
 ## Screenshots
 
+Taken from the original Velocitty, which looks the same apart from the name.
+
 ### macOS
 
 <p align="center">
-  <img src="preview/light.png" alt="Velocitty Light Theme (macOS)" width="49%">
-  <img src="preview/overview.png" alt="Velocitty Tab Overview Dark (macOS)" width="49%">
+  <img src="preview/light.png" alt="adicTTY Light Theme (macOS)" width="49%">
+  <img src="preview/overview.png" alt="adicTTY Tab Overview Dark (macOS)" width="49%">
 </p>
 <p align="center">
-  <img src="preview/blue.png" alt="Velocitty Blue Palette (macOS)" width="49%">
-  <img src="preview/green.png" alt="Velocitty Green Palette (macOS)" width="49%">
+  <img src="preview/blue.png" alt="adicTTY Blue Palette (macOS)" width="49%">
+  <img src="preview/green.png" alt="adicTTY Green Palette (macOS)" width="49%">
 </p>
 
 ### Linux
 
 <p align="center">
-  <img src="preview/linux-light.png" alt="Velocitty on Linux Mint (Light)" width="49%">
-  <img src="preview/linux-dark.png" alt="Velocitty on Linux Mint (Dark)" width="49%">
+  <img src="preview/linux-light.png" alt="adicTTY on Linux Mint (Light)" width="49%">
+  <img src="preview/linux-dark.png" alt="adicTTY on Linux Mint (Dark)" width="49%">
 </p>
 
 ## Philosophy
@@ -44,7 +46,7 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 - **GPU-Accelerated Rendering**: Powered by GPUI (`gpui` + `gpui_platform`), `alacritty_terminal`, and `portable-pty`
 - **18 Built-in Palettes** (`.palette` INI format with Light / Dark / System variants & WCAG AA contrast):
   - `Espresso`, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, `Catppuccin Mocha`, `Dracula`, `Monokai`, `Afterglow`, `Morada`, `Elio`, `iTerm2` (`BlackProfundo iTerm`), and `01-*` themes
-  - Custom `.palette` files supported from your user data directory (`velocitty/palettes/`)
+  - Custom `.palette` files supported from your user data directory (`adictty/palettes/`)
 - **Tab Organization & Restoration (`F2` / `F3`)**:
   - Press `F2` (or right-click a tab) to give a tab a custom name, color swatch, startup command, or mark it as a **Startup Tab**
   - Press `F3` to view, reorder, remove, and reopen saved Custom Tabs (`tabs.json`)
@@ -67,7 +69,7 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
   - Embeds all 46 upstream translation files from `po/` and automatically detects the system locale
 - **AI & Coding Agents Integration** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
   - **Dedicated Preferences Tab (`AI & Agents`)**: Enable/disable AI features, choose your default CLI agent (`Claude`, `Copilot`, `Agy`, `OpenCode`, `Kli`) with live `PATH` detection, and configure every behavior below from one place
-  - **Live Agent Activity & Smart Tab Titles**: Opt-in hook integration (`velocitty agent-hook`) for **Claude Code**, **GitHub Copilot CLI**, and **Agy** — plus heuristic PTY/title fallback — showing subtle `Working`, `Waiting`, `Done`, and `Error` status indicators in tabs, the headerbar, and `F4` Overview, and optionally adopting concise task titles without overriding custom tab names
+  - **Live Agent Activity & Smart Tab Titles**: Opt-in hook integration (`adictty agent-hook`) for **Claude Code**, **GitHub Copilot CLI**, and **Agy** — plus heuristic PTY/title fallback — showing subtle `Working`, `Waiting`, `Done`, and `Error` status indicators in tabs, the headerbar, and `F4` Overview, and optionally adopting concise task titles without overriding custom tab names
   - **Skill Launcher (`F6` / `Cmd+Shift+S` on macOS, `Ctrl+Shift+S` on Linux/Windows)**: Discovers `SKILL.md` skills across project, shared, and global directories (`~/.agents/skills`, `~/.claude/skills`, `~/.copilot/skills`) and launches them in **Stage Draft** (waits for the agent TUI and pastes the prompt via bracketed paste without submitting) or **Run Immediately** mode (Kli always stages, since `kli "prompt"` answers and exits), reusing an idle tab in the same directory when available
   - **AI Session History (`Resume` & `Fork`)**: Automatically tracks AI agent sessions (`ai_sessions.json`) so you can **Resume** (`--resume` / `--continue`), **Fork** (`--fork-session` for Claude), or **Pin** recent sessions directly from `F4` Overview or the terminal context menu (Kli has no resume option yet, so it starts a new session in the same folder)
   - **Optional Projects Sidebar (`Cmd+B` on macOS, `Ctrl+Shift+B` on Linux/Windows; Quick Search `Cmd+K` / `Ctrl+Shift+K` / `F5`)**: Off by default to keep the terminal minimal; enable it in `Preferences → AI & Agents` along with your **Workspace Folders** to group open tabs and recent AI sessions by project and collapsible **subtopics**, browse nested **sub-repositories** (`harness/` & `repos/`), reorder/color/hide projects, **create new projects**, and view/scaffold `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, and `README.md` docs (with CLI flags `--workspace-root`, `--context`, `--agent`)
@@ -75,7 +77,7 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 ### Themes & Palettes
 
 <p align="center">
-  <img src="preview/preferences.png" alt="Velocitty Preferences — Appearance & Palettes" width="75%">
+  <img src="preview/preferences.png" alt="adicTTY Preferences — Appearance & Palettes" width="75%">
 </p>
 
 ## Installation
@@ -96,8 +98,8 @@ Homebrew and the packages on [the original's releases page](https://github.com/c
 ### Clone
 
 ```bash
-git clone https://github.com/pacmanalx/velocitty.git
-cd velocitty
+git clone https://github.com/pacmanalx/adictty.git
+cd adictty
 ```
 
 ### Cargo Commands
@@ -115,16 +117,16 @@ cargo run
 # Run in release mode (recommended for daily use)
 cargo run --release
 
-# Build an optimized release binary (target/release/velocitty)
+# Build an optimized release binary (target/release/adictty)
 cargo build --release
 
-# Install locally into ~/.cargo/bin/velocitty
+# Install locally into ~/.cargo/bin/adictty
 cargo install --path .
 ```
 
 ### Packaging (macOS)
 
-Build a standalone `Velocitty.app` bundle and `.dmg` disk image (with generated `app.icns` from `data/velocitty.svg` and ad-hoc `codesign`), plus a `.dmg.sha256` checksum file:
+Build a standalone `adicTTY.app` bundle and `.dmg` disk image (with generated `app.icns` from `data/velocitty.svg` and ad-hoc `codesign`), plus a `.dmg.sha256` checksum file:
 
 ```bash
 ./build_mac.sh
@@ -133,7 +135,7 @@ Build a standalone `Velocitty.app` bundle and `.dmg` disk image (with generated 
 Optional flags:
 
 ```bash
-./build_mac.sh --no-dmg       # Only build Velocitty.app
+./build_mac.sh --no-dmg       # Only build adicTTY.app
 ./build_mac.sh --universal    # Build universal binary (arm64 + x86_64)
 ```
 
@@ -164,7 +166,7 @@ cargo run --release -- -e htop
 ```
 
 ```text
-velocitty [OPTIONS] [-- COMMAND...]
+adictty [OPTIONS] [-- COMMAND...]
   -d, --working-directory DIR   Start in DIR
   -T, --title TITLE             Give the initial tab a custom title
   -e, --command COMMAND         Run COMMAND instead of the shell
@@ -213,7 +215,7 @@ velocitty [OPTIONS] [-- COMMAND...]
 
 - **Live Light/Dark Switching with Running TUI Apps**:
   - Among the built-in palettes, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, and `iTerm2` include both `[Light]` and `[Dark]` variants; the remaining built-in palettes are dark-only.
-  - Velocitty exports `COLORFGBG` at shell startup, answers `OSC 10` / `OSC 11` color queries, and repaints default foreground/background cells immediately when you switch themes. However, because `alacritty_terminal` (`0.26.0`) does not yet natively support **Mode 2031** (`CSI ? 2031 h` / `CSI ? 996 n` / `CSI ? 997 ; 1/2 n`) color-scheme change notifications, already-running TUI applications—as well as previously printed scrollback lines using explicit TrueColor RGB escapes—retain the colors chosen when they started until the app is restarted (or native Mode 2031 support lands upstream).
+  - adicTTY exports `COLORFGBG` at shell startup, answers `OSC 10` / `OSC 11` color queries, and repaints default foreground/background cells immediately when you switch themes. However, because `alacritty_terminal` (`0.26.0`) does not yet natively support **Mode 2031** (`CSI ? 2031 h` / `CSI ? 996 n` / `CSI ? 997 ; 1/2 n`) color-scheme change notifications, already-running TUI applications—as well as previously printed scrollback lines using explicit TrueColor RGB escapes—retain the colors chosen when they started until the app is restarted (or native Mode 2031 support lands upstream).
 
 ## License
 

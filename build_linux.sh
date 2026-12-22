@@ -5,8 +5,8 @@ umask 022
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-APP_NAME="Velocitty"
-EXEC_NAME="velocitty"
+APP_NAME="adicTTY"
+EXEC_NAME="adictty"
 MAINTAINER="pacmanalx <pacmanalx@users.noreply.github.com>"
 DIST_DIR="${ROOT_DIR}/dist"
 
@@ -139,15 +139,15 @@ write_desktop_entry() {
 	local dst="$1"
 	cat > "$dst" <<'EOF'
 [Desktop Entry]
-Name=Velocitty
+Name=adicTTY
 Comment=Fast, intuitive terminal emulator in Rust & GPUI
-Exec=velocitty
-Icon=velocitty
+Exec=adictty
+Icon=adictty
 Terminal=false
 Type=Application
 Categories=System;TerminalEmulator;
 Keywords=terminal;shell;prompt;command;pty;
-StartupWMClass=velocitty
+StartupWMClass=adictty
 EOF
 	if command -v desktop-file-validate >/dev/null 2>&1; then
 		desktop-file-validate "$dst"
@@ -216,14 +216,14 @@ umask 022
 PREFIX="${PREFIX:-$HOME/.local}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-install -Dm755 "${SCRIPT_DIR}/bin/velocitty" "${PREFIX}/bin/velocitty"
-install -Dm644 "${SCRIPT_DIR}/share/applications/velocitty.desktop" "${PREFIX}/share/applications/velocitty.desktop"
-install -Dm644 "${SCRIPT_DIR}/share/icons/hicolor/scalable/apps/velocitty.svg" "${PREFIX}/share/icons/hicolor/scalable/apps/velocitty.svg"
+install -Dm755 "${SCRIPT_DIR}/bin/adictty" "${PREFIX}/bin/adictty"
+install -Dm644 "${SCRIPT_DIR}/share/applications/adictty.desktop" "${PREFIX}/share/applications/adictty.desktop"
+install -Dm644 "${SCRIPT_DIR}/share/icons/hicolor/scalable/apps/adictty.svg" "${PREFIX}/share/icons/hicolor/scalable/apps/adictty.svg"
 
 for size in 128 256; do
-	png="${SCRIPT_DIR}/share/icons/hicolor/${size}x${size}/apps/velocitty.png"
+	png="${SCRIPT_DIR}/share/icons/hicolor/${size}x${size}/apps/adictty.png"
 	if [[ -f "$png" ]]; then
-		install -Dm644 "$png" "${PREFIX}/share/icons/hicolor/${size}x${size}/apps/velocitty.png"
+		install -Dm644 "$png" "${PREFIX}/share/icons/hicolor/${size}x${size}/apps/adictty.png"
 	fi
 done
 
@@ -234,7 +234,7 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1; then
 	gtk-update-icon-cache -f -t "${PREFIX}/share/icons/hicolor" >/dev/null 2>&1 || true
 fi
 
-echo "✅ Installed Velocitty to ${PREFIX}"
+echo "✅ Installed adicTTY to ${PREFIX}"
 EOF
 chmod 755 "${BUNDLE_DIR}/install.sh"
 
@@ -245,17 +245,17 @@ umask 022
 
 PREFIX="${PREFIX:-$HOME/.local}"
 
-rm -f "${PREFIX}/bin/velocitty"
-rm -f "${PREFIX}/share/applications/velocitty.desktop"
-rm -f "${PREFIX}/share/icons/hicolor/scalable/apps/velocitty.svg"
-rm -f "${PREFIX}/share/icons/hicolor/128x128/apps/velocitty.png"
-rm -f "${PREFIX}/share/icons/hicolor/256x256/apps/velocitty.png"
+rm -f "${PREFIX}/bin/adictty"
+rm -f "${PREFIX}/share/applications/adictty.desktop"
+rm -f "${PREFIX}/share/icons/hicolor/scalable/apps/adictty.svg"
+rm -f "${PREFIX}/share/icons/hicolor/128x128/apps/adictty.png"
+rm -f "${PREFIX}/share/icons/hicolor/256x256/apps/adictty.png"
 
 if command -v update-desktop-database >/dev/null 2>&1; then
 	update-desktop-database "${PREFIX}/share/applications" >/dev/null 2>&1 || true
 fi
 
-echo "✅ Uninstalled Velocitty from ${PREFIX}"
+echo "✅ Uninstalled adicTTY from ${PREFIX}"
 EOF
 chmod 755 "${BUNDLE_DIR}/uninstall.sh"
 
@@ -341,7 +341,7 @@ Version:        ${VERSION}
 Release:        1
 Summary:        Fast, intuitive terminal emulator in Rust & GPUI
 License:        GPL-3.0-or-later
-URL:            https://github.com/pacmanalx/velocitty
+URL:            https://github.com/pacmanalx/adictty
 BuildArch:      ${RPM_ARCH}
 AutoReq:        ${RPM_AUTOREQ}
 ${RPM_REQUIRES}

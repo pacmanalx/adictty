@@ -1,10 +1,10 @@
 [package]
-name = "velocitty"
+name = "adictty"
 version = "3.1.0+kli.1"
 edition = "2024"
-description = "Rust + GPUI fork of Linux Mint's Velocitty terminal emulator"
+description = "Terminal emulator with Kli support, a fork of Carlos Felipe's Velocitty"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/pacmanalx/velocitty"
+repository = "https://github.com/pacmanalx/adictty"
 
 [dependencies]
 alacritty_terminal = "0.26.0"

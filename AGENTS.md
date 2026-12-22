@@ -1,4 +1,4 @@
-# Project Guidelines (`velocitty`)
+# Project Guidelines (`adicTTY`, a fork of Velocitty)
 
 ## Golden Rule: Translations (`src/i18n.rs` & `po/`)
 

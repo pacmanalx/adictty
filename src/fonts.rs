@@ -28,7 +28,7 @@ pub fn setup(cx: &mut App) {
     let text_system = cx.text_system().clone();
     let fonts = BUNDLED_FONTS.iter().copied().map(Cow::Borrowed).collect();
     if let Err(err) = text_system.add_fonts(fonts) {
-        eprintln!("velocitty: failed to load bundled Fira Code fonts: {err}");
+        eprintln!("adictty: failed to load bundled Fira Code fonts: {err}");
     }
     let _ = INSTALLED_FAMILIES.set(text_system.all_font_names().into_iter().collect());
 }

@@ -64,7 +64,7 @@ impl Render for AboutWindow {
                 div()
                     .text_xl()
                     .font_weight(gpui::FontWeight::BOLD)
-                    .child("Velocitty"),
+                    .child(crate::app_state::APP_NAME),
             )
             .child(
                 div()
@@ -81,7 +81,7 @@ impl Render for AboutWindow {
                     .text_xs()
                     .text_color(muted)
                     .text_center()
-                    .child("Carlos Felipe's Rust fork of Linux Mint's Velocitty,\nwith Kli support and built to organize your tabs."),
+                    .child("A fork of Carlos Felipe's Velocitty with Kli support,\nbuilt to organize your tabs."),
             )
             .child(
                 div()
@@ -95,9 +95,9 @@ impl Render for AboutWindow {
                     .cursor_pointer()
                     .text_xs()
                     .text_color(accent)
-                    .child("github.com/pacmanalx/velocitty")
+                    .child("github.com/pacmanalx/adictty")
                     .on_click(|_, _, _| {
-                        let _ = open::that_detached("https://github.com/pacmanalx/velocitty");
+                        let _ = open::that_detached("https://github.com/pacmanalx/adictty");
                     }),
             )
             .child(

@@ -92,6 +92,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "adictty"
+version = "3.1.0+kli.1"
+dependencies = [
+ "alacritty_terminal",
+ "anyhow",
+ "async-channel",
+ "block2 0.6.2",
+ "directories",
+ "gpui",
+ "gpui_platform",
+ "libc",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "open",
+ "parking_lot",
+ "portable-pty",
+ "raw-window-handle",
+ "regex",
+ "serde",
+ "serde_json",
+ "shell-words",
+]
+
+[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5750,31 +5775,6 @@ dependencies = [
  "aligned-vec",
  "num-traits",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "velocitty"
-version = "3.1.0+kli.1"
-dependencies = [
- "alacritty_terminal",
- "anyhow",
- "async-channel",
- "block2 0.6.2",
- "directories",
- "gpui",
- "gpui_platform",
- "libc",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "open",
- "parking_lot",
- "portable-pty",
- "raw-window-handle",
- "regex",
- "serde",
- "serde_json",
- "shell-words",
 ]
 
 [[package]]

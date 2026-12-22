@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-APP_NAME="Velocitty"
-EXEC_NAME="velocitty"
-BUNDLE_ID="com.pacmanalx.velocitty"
+APP_NAME="adicTTY"
+EXEC_NAME="adictty"
+BUNDLE_ID="com.pacmanalx.adictty"
 APP_BUNDLE="${APP_NAME}.app"
 MIN_MACOS="11.0"
 CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"

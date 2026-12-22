@@ -8,8 +8,8 @@ use serde_json::{Map, Value, json};
 
 use crate::config::{home_dir, state_dir};
 
-pub const ENV_TAB_ID: &str = "VELOCITTY_TAB_ID";
-pub const ENV_STATUS_FILE: &str = "VELOCITTY_STATUS_FILE";
+pub const ENV_TAB_ID: &str = "ADICTTY_TAB_ID";
+pub const ENV_STATUS_FILE: &str = "ADICTTY_STATUS_FILE";
 const HOOK_MARKER: &str = "agent-hook";
 const MAX_STDIN_BYTES: u64 = 64 * 1024;
 
@@ -57,7 +57,7 @@ impl HookTarget {
     pub fn config_display_path(self) -> &'static str {
         match self {
             Self::Claude => "~/.claude/settings.json",
-            Self::Copilot => "~/.copilot/hooks/velocitty-status.json",
+            Self::Copilot => "~/.copilot/hooks/adictty-status.json",
             Self::Agy => "~/.agents/hooks.json",
         }
     }
@@ -87,7 +87,7 @@ pub fn cleanup_tab_hook_status(path: &Path) {
         && err.kind() != io::ErrorKind::NotFound
     {
         eprintln!(
-            "velocitty: failed to remove hook status {}: {err}",
+            "adictty: failed to remove hook status {}: {err}",
             path.display()
         );
     }
@@ -316,7 +316,7 @@ pub fn run_agent_hook_cli(args: &[String]) -> i32 {
 }
 
 fn is_velocitty_hook_cmd(cmd: &str) -> bool {
-    cmd.to_ascii_lowercase().contains("velocitty") && cmd.contains(HOOK_MARKER)
+    cmd.to_ascii_lowercase().contains("adictty") && cmd.contains(HOOK_MARKER)
 }
 
 fn cmd_matches_bin(cmd: &str, bin_path: Option<&str>) -> bool {
@@ -461,7 +461,7 @@ pub fn install_agy_hooks_in(hooks_path: &Path, bin_path: &str) -> io::Result<()>
     };
 
     root.insert(
-        "velocitty-status".to_string(),
+        "adictty-status".to_string(),
         json!({
             "SessionStart": flat_hook("SessionStart"),
             "PreInvocation": flat_hook("PreInvocation"),
@@ -480,7 +480,7 @@ pub fn remove_agy_hooks_in(hooks_path: &Path) -> io::Result<()> {
         return Ok(());
     }
     let mut root = load_json_object_or_empty(hooks_path)?;
-    if root.remove("velocitty-status").is_some() {
+    if root.remove("adictty-status").is_some() {
         atomic_write_json_pid(hooks_path, &Value::Object(root))?;
     }
     Ok(())
@@ -507,11 +507,11 @@ pub fn install_copilot_hooks_in(hooks_dir: &Path, bin_path: &str) -> io::Result<
         }
     });
 
-    atomic_write_json_pid(&hooks_dir.join("velocitty-status.json"), &payload)
+    atomic_write_json_pid(&hooks_dir.join("adictty-status.json"), &payload)
 }
 
 pub fn remove_copilot_hooks_in(hooks_dir: &Path) -> io::Result<()> {
-    match fs::remove_file(hooks_dir.join("velocitty-status.json")) {
+    match fs::remove_file(hooks_dir.join("adictty-status.json")) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(e),
@@ -586,7 +586,7 @@ pub fn inspect_hook_status_in(
             let path = home
                 .join(".copilot")
                 .join("hooks")
-                .join("velocitty-status.json");
+                .join("adictty-status.json");
             if !path.exists() {
                 return HookInstallStatus::NotInstalled;
             }
@@ -611,7 +611,7 @@ pub fn inspect_hook_status_in(
             let Ok(root) = load_json_object_or_empty(&path) else {
                 return HookInstallStatus::InvalidConfig;
             };
-            let Some(vs) = root.get("velocitty-status") else {
+            let Some(vs) = root.get("adictty-status") else {
                 return HookInstallStatus::NotInstalled;
             };
             let mut cmds = Vec::new();
@@ -640,7 +640,7 @@ pub fn inspect_hook_status(target: HookTarget) -> HookInstallStatus {
 
 pub fn install_hook_target(target: HookTarget) -> io::Result<()> {
     let exe = current_exe_path_string()
-        .ok_or_else(|| io::Error::other("Could not determine velocitty executable path"))?;
+        .ok_or_else(|| io::Error::other("Could not determine adictty executable path"))?;
     let home = home_dir();
     match target {
         HookTarget::Claude => {
@@ -669,10 +669,8 @@ mod tests {
 
     fn make_temp_dir(label: &str) -> PathBuf {
         let id = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!(
-            "velocitty-hooks-{label}-{}-{id}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("adictty-hooks-{label}-{}-{id}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("create temp dir");
         dir
@@ -769,25 +767,25 @@ mod tests {
         fs::write(&path, serde_json::to_string_pretty(&initial).unwrap()).unwrap();
 
         assert_eq!(
-            inspect_hook_status_in(HookTarget::Claude, &dir, Some("/opt/velocitty")),
+            inspect_hook_status_in(HookTarget::Claude, &dir, Some("/opt/adictty")),
             HookInstallStatus::NotInstalled
         );
 
-        install_claude_hooks_in(&path, "/opt/velocitty").expect("first install");
-        install_claude_hooks_in(&path, "/opt/velocitty").expect("second install");
+        install_claude_hooks_in(&path, "/opt/adictty").expect("first install");
+        install_claude_hooks_in(&path, "/opt/adictty").expect("second install");
 
         assert_eq!(
-            inspect_hook_status_in(HookTarget::Claude, &dir, Some("/opt/velocitty")),
+            inspect_hook_status_in(HookTarget::Claude, &dir, Some("/opt/adictty")),
             HookInstallStatus::Installed
         );
         assert_eq!(
-            inspect_hook_status_in(HookTarget::Claude, &dir, Some("/usr/local/bin/velocitty")),
+            inspect_hook_status_in(HookTarget::Claude, &dir, Some("/usr/local/bin/adictty")),
             HookInstallStatus::NeedsUpdate
         );
 
         remove_claude_hooks_in(&path).expect("remove hooks");
         assert_eq!(
-            inspect_hook_status_in(HookTarget::Claude, &dir, Some("/opt/velocitty")),
+            inspect_hook_status_in(HookTarget::Claude, &dir, Some("/opt/adictty")),
             HookInstallStatus::NotInstalled
         );
         let updated: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
@@ -820,28 +818,28 @@ mod tests {
         )
         .unwrap();
 
-        install_agy_hooks_in(&agy_path, "/opt/velocitty").expect("install agy hooks");
+        install_agy_hooks_in(&agy_path, "/opt/adictty").expect("install agy hooks");
         assert_eq!(
-            inspect_hook_status_in(HookTarget::Agy, &dir, Some("/opt/velocitty")),
+            inspect_hook_status_in(HookTarget::Agy, &dir, Some("/opt/adictty")),
             HookInstallStatus::Installed
         );
         remove_agy_hooks_in(&agy_path).expect("remove agy hooks");
         assert_eq!(
-            inspect_hook_status_in(HookTarget::Agy, &dir, Some("/opt/velocitty")),
+            inspect_hook_status_in(HookTarget::Agy, &dir, Some("/opt/adictty")),
             HookInstallStatus::NotInstalled
         );
         let parsed: Value = serde_json::from_str(&fs::read_to_string(&agy_path).unwrap()).unwrap();
         assert!(parsed.get("custom-audit").is_some());
 
         let copilot_dir = dir.join(".copilot").join("hooks");
-        install_copilot_hooks_in(&copilot_dir, "/opt/velocitty").expect("install copilot hooks");
+        install_copilot_hooks_in(&copilot_dir, "/opt/adictty").expect("install copilot hooks");
         assert_eq!(
-            inspect_hook_status_in(HookTarget::Copilot, &dir, Some("/opt/velocitty")),
+            inspect_hook_status_in(HookTarget::Copilot, &dir, Some("/opt/adictty")),
             HookInstallStatus::Installed
         );
         remove_copilot_hooks_in(&copilot_dir).expect("remove copilot hooks");
         assert_eq!(
-            inspect_hook_status_in(HookTarget::Copilot, &dir, Some("/opt/velocitty")),
+            inspect_hook_status_in(HookTarget::Copilot, &dir, Some("/opt/adictty")),
             HookInstallStatus::NotInstalled
         );
 

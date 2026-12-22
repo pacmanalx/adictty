@@ -143,7 +143,7 @@ fn parse_cli(args: &[String]) -> CliOptions {
 
 fn setup_app_menus(cx: &mut App) {
     cx.set_menus([
-        Menu::new("Velocitty").items([
+        Menu::new(app_state::APP_NAME).items([
             MenuItem::action(tr("About"), OpenAbout),
             MenuItem::separator(),
             MenuItem::action(tr("Preferences"), OpenPreferences),
@@ -213,6 +213,7 @@ fn main() {
         std::process::exit(ai::hooks::run_agent_hook_cli(&args));
     }
     let cli = parse_cli(&args);
+    config::import_velocitty_files();
 
     let app = application().with_assets(VelocittyAssets);
     app.on_reopen(|cx| {
@@ -229,7 +230,7 @@ fn main() {
         cx.activate(true);
     });
     app.run(move |cx: &mut App| {
-        cx.set_app_identity(APP_ID, "Velocitty");
+        cx.set_app_identity(APP_ID, app_state::APP_NAME);
         fonts::setup(cx);
         let mut state = AppState::new();
         state.cli_workspace_roots = cli.workspace_roots;

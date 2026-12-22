@@ -265,19 +265,19 @@ pub fn default_font_size() -> f32 {
 }
 
 pub fn project_dirs() -> Option<ProjectDirs> {
-    ProjectDirs::from("org", "x", "velocitty")
+    ProjectDirs::from("com", "pacmanalx", "adictty")
 }
 
 pub fn config_dir() -> PathBuf {
     project_dirs()
         .map(|d| d.config_dir().to_path_buf())
-        .unwrap_or_else(|| home_dir().join(".config").join("velocitty"))
+        .unwrap_or_else(|| home_dir().join(".config").join("adictty"))
 }
 
 pub fn data_dir() -> PathBuf {
     project_dirs()
         .map(|d| d.data_dir().to_path_buf())
-        .unwrap_or_else(|| home_dir().join(".local").join("share").join("velocitty"))
+        .unwrap_or_else(|| home_dir().join(".local").join("share").join("adictty"))
 }
 
 pub fn state_dir() -> PathBuf {
@@ -285,11 +285,60 @@ pub fn state_dir() -> PathBuf {
         .and_then(|d| d.state_dir().map(Path::to_path_buf))
         .unwrap_or_else(|| {
             if cfg!(target_os = "linux") {
-                home_dir().join(".local").join("state").join("velocitty")
+                home_dir().join(".local").join("state").join("adictty")
             } else {
                 data_dir()
             }
         })
+}
+
+/// On first launch, copy the settings of an existing Velocitty install. The originals are never
+/// changed, and nothing is imported into a folder that already exists.
+pub fn import_velocitty_files() {
+    let Some(old) = ProjectDirs::from("org", "x", "velocitty") else {
+        return;
+    };
+    let mut pairs = vec![
+        (old.config_dir().to_path_buf(), config_dir()),
+        (old.data_dir().to_path_buf(), data_dir()),
+    ];
+    if let Some(old_state) = old.state_dir() {
+        pairs.push((old_state.to_path_buf(), state_dir()));
+    }
+    for (from, to) in pairs {
+        if let Err(err) = import_dir(&from, &to) {
+            eprintln!("adictty: failed to import {}: {err}", from.display());
+        }
+    }
+}
+
+fn import_dir(from: &Path, to: &Path) -> std::io::Result<()> {
+    if to.exists() || !from.is_dir() {
+        return Ok(());
+    }
+    // Copy next to the destination and rename, so an interrupted import is not taken as complete.
+    let tmp = to.with_extension(format!("import-{}", std::process::id()));
+    let result = copy_dir(from, &tmp).and_then(|()| fs::rename(&tmp, to));
+    if result.is_err() {
+        let _ = fs::remove_dir_all(&tmp);
+    }
+    result
+}
+
+fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        let kind = entry.file_type()?;
+        if kind.is_file() {
+            fs::copy(entry.path(), target)?;
+        } else if kind.is_dir() && entry.file_name() != "agent_hooks" {
+            // `agent_hooks` only holds the live status of the other app's tabs.
+            copy_dir(&entry.path(), &target)?;
+        }
+    }
+    Ok(())
 }
 
 pub fn settings_file() -> PathBuf {
@@ -331,6 +380,38 @@ mod tests {
         assert_eq!(s.next_zoom(1), 1.25);
         assert_eq!(s.next_zoom(0), 1.0);
         assert_eq!(s.next_zoom(-1), 1.0);
+    }
+
+    #[test]
+    fn import_copies_once_and_keeps_the_original() {
+        let root = std::env::temp_dir().join(format!("adictty-import-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let (old, new) = (root.join("org.x.velocitty"), root.join("com.x.adictty"));
+
+        import_dir(&old, &new).unwrap();
+        assert!(!new.exists(), "nothing to import");
+
+        fs::create_dir_all(old.join("palettes")).unwrap();
+        fs::create_dir_all(old.join("agent_hooks")).unwrap();
+        fs::write(old.join("settings.json"), "old").unwrap();
+        fs::write(old.join("palettes/a.palette"), "p").unwrap();
+        import_dir(&old, &new).unwrap();
+        assert_eq!(
+            fs::read_to_string(new.join("settings.json")).unwrap(),
+            "old"
+        );
+        assert!(new.join("palettes/a.palette").exists());
+        assert!(!new.join("agent_hooks").exists());
+        assert!(old.join("settings.json").exists());
+
+        fs::write(new.join("settings.json"), "mine").unwrap();
+        import_dir(&old, &new).unwrap();
+        assert_eq!(
+            fs::read_to_string(new.join("settings.json")).unwrap(),
+            "mine"
+        );
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 2, "no leftovers");
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
