@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d3a5f"/>
+      <stop offset="1" stop-color="#0a1428"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5ff5e6"/>
+      <stop offset="1" stop-color="#14b8d4"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#ff9f1c"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#screen)"/>
+  <rect x="104" y="104" width="816" height="816" rx="182" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="8"/>
+  <!-- A face made of terminal pieces: a prompt, a wide-open eye and a cursor. -->
+  <path d="M250 330 L400 450 L250 570" fill="none" stroke="url(#cyan)" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="664" cy="450" r="150" fill="#f4fbff"/>
+  <circle cx="664" cy="450" r="92" fill="url(#cyan)"/>
+  <circle cx="664" cy="450" r="50" fill="#0a1428"/>
+  <circle cx="700" cy="410" r="24" fill="#ffffff"/>
+  <rect x="392" y="706" width="240" height="76" rx="38" fill="url(#amber)"/>
+</svg>

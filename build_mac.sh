@@ -87,6 +87,13 @@ rasterize_svg() {
 		return 0
 	fi
 
+	# Before qlmanage, which paints the transparent corners white.
+	if command -v sips >/dev/null 2>&1 &&
+		sips -s format png -z "$size" "$size" "$svg_path" --out "$out_path" >/dev/null 2>&1 &&
+		[[ -f "$out_path" ]]; then
+		return 0
+	fi
+
 	if command -v qlmanage >/dev/null 2>&1; then
 		local tmp_ql
 		tmp_ql="$(mktemp -d)"
@@ -189,7 +196,7 @@ fi
 
 chmod +x "$BIN_DST"
 
-generate_icns "data/velocitty.svg" "${RESOURCES_DIR}/app.icns"
+generate_icns "data/adictty.svg" "${RESOURCES_DIR}/app.icns"
 
 echo "📝 Writing Info.plist and PkgInfo..."
 cat > "${CONTENTS_DIR}/Info.plist" <<EOF

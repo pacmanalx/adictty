@@ -6,7 +6,7 @@ use gpui::{AssetSource, SharedString};
 pub struct VelocittyAssets;
 
 const ICONS: &[(&str, &[u8])] = &[
-    ("icons/velocitty.svg", include_bytes!("../data/velocitty.svg")),
+    ("icons/adictty.svg", include_bytes!("../data/adictty.svg")),
     (
         "icons/tab-new.svg",
         br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M4 1.5h8A2.5 2.5 0 0 1 14.5 4v8a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 12V4A2.5 2.5 0 0 1 4 1.5zm0 1.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H4zm3.25 2h1.5v2.25H11v1.5H8.75V11h-1.5V8.75H5v-1.5h2.25V5z"/></svg>"#,

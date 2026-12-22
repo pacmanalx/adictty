@@ -15,4 +15,25 @@ git fetch upstream
 git merge upstream/master
 ```
 
-After a new original release, set the version in `Cargo.toml` and `Cargo.lock` to `<original version>+kli.1`.
+After merging a new original release, update `VELOCITTY_BASE` in `src/app_state.rs`. The About window shows it.
+
+## Versions and releases
+
+adicTTY has its own version number, separate from Velocitty's:
+
+- **Patch** (`1.0.1`): only fixes.
+- **Minor** (`1.1.0`): new features, or a new Velocitty release merged in.
+- **Major** (`2.0.0`): something that people already use stops working or changes, such as the settings format.
+
+To publish a version:
+
+1. Set it in `Cargo.toml` and `Cargo.lock`, and describe it at the top of [CHANGELOG.md](CHANGELOG.md).
+2. Merge that into `master`.
+3. Tag the merge and push only that tag:
+
+   ```bash
+   git tag -a v1.0.0 -m "adicTTY 1.0.0"
+   git push <remote> v1.0.0
+   ```
+
+The [release workflow](.github/workflows/release.yml) runs the tests, builds the macOS and Linux packages with their SHA-256 sums, and creates a **draft** release. Check the files, then publish the draft on GitHub.
