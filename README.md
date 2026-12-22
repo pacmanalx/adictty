@@ -1,5 +1,7 @@
 # adicTTY
 
+<img src="data/adictty.svg" alt="" width="96">
+
 **A fast terminal for people who live in one, with your AI agents in the tabs.**
 
 adicTTY is a GPU-accelerated terminal written in Rust. It keeps your tabs organized, shows which agent is working and which one is done, and supports the [Kli](https://github.com/pacmanalx/kli) agent out of the box. It runs on **macOS** and **Linux**.
@@ -81,12 +83,21 @@ Divide a tab into panes and choose one of the 18 built-in palettes, or add your 
 | System | Status |
 | ------ | ------ |
 | **macOS** | Main platform. The screenshots above were taken on it. |
-| **Linux** (Wayland and X11) | Supported by the code inherited from Velocitty, with `.deb`, `.rpm` and `.tar.gz` packaging. Not tested in this fork yet. |
+| **Linux** (Wayland and X11) | Supported by the code inherited from Velocitty, with `.deb`, `.rpm` and `.tar.gz` packages. The test suite passes on Ubuntu 24.04 (ARM); nobody has tried the window itself yet. |
 | **Windows** | Untested and incomplete. |
 
 ## Installation
 
-There are no prebuilt packages yet. On a Mac, build the app and copy it to Applications:
+Download the file for your system from the [releases page](https://github.com/pacmanalx/adictty/releases). `SHA256SUMS`, on the same page, lists the checksum of each file; on a Mac, compare it with:
+
+```bash
+shasum -a 256 ~/Downloads/adicTTY-*.dmg
+```
+
+- **macOS:** open the `.dmg` and drag adicTTY to Applications. Choose `arm64` for Apple Silicon and `x86_64` for Intel. The app is not notarized by Apple, so macOS blocks it the first time: go to **System Settings → Privacy & Security** and click **Open Anyway**.
+- **Linux:** install the `.deb` or `.rpm` with your package manager, or extract the `.tar.gz` and run `./install.sh`.
+
+### Build it yourself
 
 ```bash
 git clone https://github.com/pacmanalx/adictty.git
@@ -103,7 +114,7 @@ adicTTY can be installed next to Velocitty, since each app has its own settings 
 
 ### Prerequisites
 
-- **Rust toolchain** (`rustup` / `cargo`, Rust edition 2024 — tested with `rustc 1.100+`, minimum `1.85+`)
+- **Rust toolchain** (`rustup` / `cargo`, Rust edition 2024 — minimum `1.100`)
 - **macOS**: Xcode Command Line Tools (`xcode-select --install`)
 - **Linux**: `libxkbcommon-dev`, `libxkbcommon-x11-dev`, `libxcb1-dev`, `libwayland-dev` / `libx11-dev`, `libfreetype-dev`, `libfontconfig-dev`, `libssl-dev`, Vulkan/Mesa drivers
 - **Windows** *(untested)*: Visual Studio MSVC Build Tools
@@ -139,7 +150,7 @@ cargo install --path .
 
 ### Packaging (macOS)
 
-Build a standalone `adicTTY.app` bundle and `.dmg` disk image (with generated `app.icns` from `data/velocitty.svg` and ad-hoc `codesign`), plus a `.dmg.sha256` checksum file:
+Build a standalone `adicTTY.app` bundle and `.dmg` disk image (with generated `app.icns` from `data/adictty.svg` and ad-hoc `codesign`), plus a `.dmg.sha256` checksum file:
 
 ```bash
 ./build_mac.sh
@@ -236,7 +247,7 @@ adicTTY is a fork of [Velocitty](https://github.com/carlosxfelipe/velocitty) by 
 
 The AI integration was inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty). The app is built on [GPUI](https://gpui.rs), `alacritty_terminal` and `portable-pty`.
 
-Versions follow the Velocitty release they are based on: `3.1.0+kli.1` is the first adicTTY version on top of Velocitty 3.1.0.
+adicTTY has its own version numbers. The About window and the [changelog](CHANGELOG.md) say which Velocitty release each one is based on; 1.0.0 is based on Velocitty 3.1.0.
 
 To report a problem or contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -57,7 +57,7 @@ impl Render for AboutWindow {
             .justify_center()
             .gap_3()
             .child(
-                img("icons/velocitty.svg")
+                img("icons/adictty.svg")
                     .size(sp(72.0)),
             )
             .child(
@@ -81,7 +81,10 @@ impl Render for AboutWindow {
                     .text_xs()
                     .text_color(muted)
                     .text_center()
-                    .child("A fork of Carlos Felipe's Velocitty with Kli support,\nbuilt to organize your tabs."),
+                    .child(format!(
+                        "A fork of Carlos Felipe's Velocitty with Kli support.\nBased on Velocitty {}.",
+                        crate::app_state::VELOCITTY_BASE
+                    )),
             )
             .child(
                 div()

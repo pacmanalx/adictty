@@ -192,12 +192,12 @@ fi
 
 write_desktop_entry "${BUNDLE_DIR}/share/applications/${EXEC_NAME}.desktop"
 
-if [[ -f "data/velocitty.svg" ]]; then
-	cp "data/velocitty.svg" "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg"
+if [[ -f "data/adictty.svg" ]]; then
+	cp "data/adictty.svg" "${BUNDLE_DIR}/share/icons/hicolor/scalable/apps/${EXEC_NAME}.svg"
 	for size in 128 256; do
 		icon_dir="${BUNDLE_DIR}/share/icons/hicolor/${size}x${size}/apps"
 		mkdir -p "$icon_dir"
-		if ! rasterize_svg "data/velocitty.svg" "${icon_dir}/${EXEC_NAME}.png" "$size"; then
+		if ! rasterize_svg "data/adictty.svg" "${icon_dir}/${EXEC_NAME}.png" "$size"; then
 			rmdir "$icon_dir" 2>/dev/null || true
 			rmdir "$(dirname "$icon_dir")" 2>/dev/null || true
 		fi

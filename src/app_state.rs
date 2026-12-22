@@ -64,6 +64,8 @@ actions!(
 );
 
 pub const APP_NAME: &str = "adicTTY";
+/// Velocitty release this version is built on. Update it when merging a new one.
+pub const VELOCITTY_BASE: &str = "3.1.0";
 pub const APP_ID: &str = "adictty";
 
 pub(crate) fn base_window_options() -> WindowOptions {
