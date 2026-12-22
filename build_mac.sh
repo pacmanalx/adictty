@@ -6,7 +6,7 @@ cd "$ROOT_DIR"
 
 APP_NAME="Velocitty"
 EXEC_NAME="velocitty"
-BUNDLE_ID="com.carlosxfelipe.velocitty"
+BUNDLE_ID="com.pacmanalx.velocitty"
 APP_BUNDLE="${APP_NAME}.app"
 MIN_MACOS="11.0"
 CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"

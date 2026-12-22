@@ -1051,6 +1051,8 @@ impl PreferencesWindow {
                                 .gap_4()
                                 .child(
                                     div()
+                                        .flex_1()
+                                        .min_w_0()
                                         .flex()
                                         .flex_col()
                                         .child(div().text_sm().child(tr("Default Agent")))
@@ -1060,6 +1062,7 @@ impl PreferencesWindow {
                                 )
                                 .child(
                                     div()
+                                        .flex_none()
                                         .flex()
                                         .items_center()
                                         .gap_1p5()
@@ -2143,6 +2146,7 @@ impl Render for PreferencesWindow {
             .child(
                 div()
                     .flex_1()
+                    .min_w_0()
                     .h_full()
                     .bg(content_bg)
                     .rounded_tr(tr_r)

@@ -1,6 +1,10 @@
 # Terminal Velocitty (Rust + GPUI Fork) 🖥️🦀⚡
 
-> **Note:** This repository ([github.com/carlosxfelipe/velocitty](https://github.com/carlosxfelipe/velocitty)) is a **fork rewritten from scratch in Rust** using **[GPUI](https://gpui.rs)** (`gpui.rs`), `alacritty_terminal`, and `portable-pty`, based on [Linux Mint's Velocitty](https://github.com/xapp-project/velocitty) (originally written in Python + GTK4/Libadwaita/VTE).
+> **About this fork:** [github.com/pacmanalx/velocitty](https://github.com/pacmanalx/velocitty) is [Carlos Felipe's Velocitty](https://github.com/carlosxfelipe/velocitty) plus support for the [Kli](https://github.com/pacmanalx/kli) agent, which is outside the scope of the original project. All credit for the terminal goes to Carlos and the original authors. If you do not use Kli, please use [the original](https://github.com/carlosxfelipe/velocitty). Versions are numbered after the one they are based on, such as `3.1.0+kli.1`.
+>
+> This fork was started from version 3.1.0 on 2026-12-22. It shares its settings folder with the original: opening the original after choosing Kli here resets the preferences and may lose the AI session history.
+
+> **Note:** The original repository ([github.com/carlosxfelipe/velocitty](https://github.com/carlosxfelipe/velocitty)) is a **fork rewritten from scratch in Rust** using **[GPUI](https://gpui.rs)** (`gpui.rs`), `alacritty_terminal`, and `portable-pty`, based on [Linux Mint's Velocitty](https://github.com/xapp-project/velocitty) (originally written in Python + GTK4/Libadwaita/VTE).
 
 Built primarily for **macOS** (Metal + native AppKit integration), with **Linux** support (**Wayland & X11** via wgpu):
 
@@ -62,10 +66,10 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 - **Internationalization (`po/*.po`)**:
   - Embeds all 46 upstream translation files from `po/` and automatically detects the system locale
 - **AI & Coding Agents Integration** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
-  - **Dedicated Preferences Tab (`AI & Agents`)**: Enable/disable AI features, choose your default CLI agent (`Claude`, `Copilot`, `Agy`, `OpenCode`) with live `PATH` detection, and configure every behavior below from one place
+  - **Dedicated Preferences Tab (`AI & Agents`)**: Enable/disable AI features, choose your default CLI agent (`Claude`, `Copilot`, `Agy`, `OpenCode`, `Kli`) with live `PATH` detection, and configure every behavior below from one place
   - **Live Agent Activity & Smart Tab Titles**: Opt-in hook integration (`velocitty agent-hook`) for **Claude Code**, **GitHub Copilot CLI**, and **Agy** — plus heuristic PTY/title fallback — showing subtle `Working`, `Waiting`, `Done`, and `Error` status indicators in tabs, the headerbar, and `F4` Overview, and optionally adopting concise task titles without overriding custom tab names
-  - **Skill Launcher (`F6` / `Cmd+Shift+S` on macOS, `Ctrl+Shift+S` on Linux/Windows)**: Discovers `SKILL.md` skills across project, shared, and global directories (`~/.agents/skills`, `~/.claude/skills`, `~/.copilot/skills`) and launches them in **Stage Draft** (waits for the agent TUI and pastes the prompt via bracketed paste without submitting) or **Run Immediately** mode, reusing an idle tab in the same directory when available
-  - **AI Session History (`Resume` & `Fork`)**: Automatically tracks AI agent sessions (`ai_sessions.json`) so you can **Resume** (`--resume` / `--continue`), **Fork** (`--fork-session` for Claude), or **Pin** recent sessions directly from `F4` Overview or the terminal context menu
+  - **Skill Launcher (`F6` / `Cmd+Shift+S` on macOS, `Ctrl+Shift+S` on Linux/Windows)**: Discovers `SKILL.md` skills across project, shared, and global directories (`~/.agents/skills`, `~/.claude/skills`, `~/.copilot/skills`) and launches them in **Stage Draft** (waits for the agent TUI and pastes the prompt via bracketed paste without submitting) or **Run Immediately** mode (Kli always stages, since `kli "prompt"` answers and exits), reusing an idle tab in the same directory when available
+  - **AI Session History (`Resume` & `Fork`)**: Automatically tracks AI agent sessions (`ai_sessions.json`) so you can **Resume** (`--resume` / `--continue`), **Fork** (`--fork-session` for Claude), or **Pin** recent sessions directly from `F4` Overview or the terminal context menu (Kli has no resume option yet, so it starts a new session in the same folder)
   - **Optional Projects Sidebar (`Cmd+B` on macOS, `Ctrl+Shift+B` on Linux/Windows; Quick Search `Cmd+K` / `Ctrl+Shift+K` / `F5`)**: Off by default to keep the terminal minimal; enable it in `Preferences → AI & Agents` along with your **Workspace Folders** to group open tabs and recent AI sessions by project and collapsible **subtopics**, browse nested **sub-repositories** (`harness/` & `repos/`), reorder/color/hide projects, **create new projects**, and view/scaffold `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, and `README.md` docs (with CLI flags `--workspace-root`, `--context`, `--agent`)
 
 ### Themes & Palettes
@@ -76,47 +80,9 @@ Built primarily for **macOS** (Metal + native AppKit integration), with **Linux*
 
 ## Installation
 
-### macOS (Homebrew)
+This fork has no prebuilt packages yet, so build it from source: see [Packaging (macOS)](#packaging-macos) and [Packaging (Linux)](#packaging-linux).
 
-```bash
-brew install carlosxfelipe/tap/velocitty
-```
-
-Or download the `.dmg` directly from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases). Before opening it, you can check that the output of this command matches the SHA-256 shown next to the file on the release page:
-
-```bash
-shasum -a 256 Velocitty-*.dmg
-```
-
-The app is not notarized by Apple, so macOS blocks it the first time you open it. To allow only this app, go to **System Settings → Privacy & Security** and click **Open Anyway**.
-
-You can also build the app yourself, see [Packaging (macOS)](#packaging-macos).
-
-### Fedora Linux (`.rpm`)
-
-Download `velocitty-<version>-1.<arch>.rpm` (e.g., `x86_64` or `aarch64`) from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases/latest) and install with `dnf`:
-
-```bash
-sudo dnf install ./velocitty-*.rpm
-```
-
-### Debian / Ubuntu / Linux Mint (`.deb`)
-
-Download `velocitty_<version>_<arch>.deb` (e.g., `amd64` or `arm64`) from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases/latest) and install with `apt`:
-
-```bash
-sudo apt install ./velocitty_*.deb
-```
-
-### Portable Linux Install (Any Distro — `~/.local`, No `sudo`)
-
-Download `Velocitty-<version>-linux-<arch>.tar.gz` from [GitHub Releases](https://github.com/carlosxfelipe/velocitty/releases/latest), extract it, and run `install.sh` (installs the binary, `.desktop` launcher, and icons into `~/.local`):
-
-```bash
-tar -xzf Velocitty-*-linux-*.tar.gz
-cd Velocitty-*-linux-*
-./install.sh
-```
+Homebrew and the packages on [the original's releases page](https://github.com/carlosxfelipe/velocitty/releases) install the version **without** Kli.
 
 ## Building and Running with Rust
 
@@ -130,7 +96,7 @@ cd Velocitty-*-linux-*
 ### Clone
 
 ```bash
-git clone https://github.com/carlosxfelipe/velocitty.git
+git clone https://github.com/pacmanalx/velocitty.git
 cd velocitty
 ```
 
@@ -206,7 +172,7 @@ velocitty [OPTIONS] [-- COMMAND...]
       --tab                     Open in a tab
       --workspace-root DIR      Include DIR as a workspace root for projects
       --context PROJECT         Select/open a matching project on startup
-      --agent NAME              Override default AI agent (claude, copilot, agy, opencode)
+      --agent NAME              Override default AI agent (claude, copilot, agy, opencode, kli)
 ```
 
 ## Keyboard Shortcuts

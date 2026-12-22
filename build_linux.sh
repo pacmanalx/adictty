@@ -7,7 +7,7 @@ cd "$ROOT_DIR"
 
 APP_NAME="Velocitty"
 EXEC_NAME="velocitty"
-MAINTAINER="Carlos Felipe Araújo <carlosxfelipe@gmail.com>"
+MAINTAINER="pacmanalx <pacmanalx@users.noreply.github.com>"
 DIST_DIR="${ROOT_DIR}/dist"
 
 BUILD_DEB=true
@@ -341,7 +341,7 @@ Version:        ${VERSION}
 Release:        1
 Summary:        Fast, intuitive terminal emulator in Rust & GPUI
 License:        GPL-3.0-or-later
-URL:            https://github.com/carlosxfelipe/velocitty
+URL:            https://github.com/pacmanalx/velocitty
 BuildArch:      ${RPM_ARCH}
 AutoReq:        ${RPM_AUTOREQ}
 ${RPM_REQUIRES}
