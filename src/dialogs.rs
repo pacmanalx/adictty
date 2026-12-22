@@ -81,7 +81,7 @@ impl Render for AboutWindow {
                     .text_xs()
                     .text_color(muted)
                     .text_center()
-                    .child("Rust fork of Linux Mint's Velocitty.\nFast, intuitive, and built to organize your tabs."),
+                    .child("Carlos Felipe's Rust fork of Linux Mint's Velocitty,\nwith Kli support and built to organize your tabs."),
             )
             .child(
                 div()
@@ -95,9 +95,9 @@ impl Render for AboutWindow {
                     .cursor_pointer()
                     .text_xs()
                     .text_color(accent)
-                    .child("github.com/carlosxfelipe/velocitty")
+                    .child("github.com/pacmanalx/velocitty")
                     .on_click(|_, _, _| {
-                        let _ = open::that_detached("https://github.com/carlosxfelipe/velocitty");
+                        let _ = open::that_detached("https://github.com/pacmanalx/velocitty");
                     }),
             )
             .child(
