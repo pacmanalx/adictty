@@ -4,6 +4,8 @@
 
 **A fast terminal for people who live in one, with your AI agents in the tabs.**
 
+[Português](README.pt-BR.md) · [A quick tour](#a-quick-tour) · [Features](#features) · [Installation](#installation) · [Build and run](#build-and-run) · [Command line](#command-line) · [Keyboard shortcuts](#keyboard-shortcuts)
+
 adicTTY is a GPU-accelerated terminal written in Rust. It keeps your tabs organized, shows which agent is working and which one is done, and supports the [Kli](https://github.com/pacmanalx/kli) agent out of the box. It runs on **macOS** and **Linux**.
 
 <p align="center">
