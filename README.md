@@ -1,92 +1,105 @@
-# adicTTY 🖥️🦀⚡
+# adicTTY
 
-> **About this project:** adicTTY is a fork of [Carlos Felipe's Velocitty](https://github.com/carlosxfelipe/velocitty) plus support for the [Kli](https://github.com/pacmanalx/kli) agent, which is outside the scope of the original project. All credit for the terminal goes to Carlos and the original authors. If you do not use Kli, please use [the original](https://github.com/carlosxfelipe/velocitty). Versions are numbered after the one they are based on, such as `3.1.0+kli.1`.
->
-> This fork was started from Velocitty 3.1.0 on 2026-12-22. It can be installed next to the original: each app has its own settings folder. On first launch, adicTTY copies the settings of an existing Velocitty and leaves the originals untouched.
+**A fast terminal for people who live in one, with your AI agents in the tabs.**
 
-> **Note:** The original repository ([github.com/carlosxfelipe/velocitty](https://github.com/carlosxfelipe/velocitty)) is a **fork rewritten from scratch in Rust** using **[GPUI](https://gpui.rs)** (`gpui.rs`), `alacritty_terminal`, and `portable-pty`, based on [Linux Mint's Velocitty](https://github.com/xapp-project/velocitty) (originally written in Python + GTK4/Libadwaita/VTE).
-
-Built primarily for **macOS** (Metal + native AppKit integration), with **Linux** support (**Wayland & X11** via wgpu):
-
-- **macOS (primary)**: Native `NSMenu` context/main menus, translucent blurred Preferences sidebar, native `NSAlert` close confirmation, live `NSColor` accent syncing, and `libproc` / `sysctl` session & CWD detection.
-- **Linux (Wayland & X11)**: GPUI `AnchoredPopup` menus, client-side decorations (CSD) with rounded corners, `gsettings` live accessibility text scaling, `/proc` session & CWD detection, and `.deb` / `.rpm` / `.tar.gz` packaging.
-- **Windows**: Untested (basic ConPTY / Direct3D scaffolding only; not yet tested on Windows, and Unix-specific features such as session/activity highlighting, Copy Last Output, live CWD tracking, and OS locale detection are not implemented).
-
-## Screenshots
-
-Taken from the original Velocitty, which looks the same apart from the name.
-
-### macOS
+adicTTY is a GPU-accelerated terminal written in Rust. It keeps your tabs organized, shows which agent is working and which one is done, and supports the [Kli](https://github.com/pacmanalx/kli) agent out of the box. It runs on **macOS** and **Linux**.
 
 <p align="center">
-  <img src="preview/light.png" alt="adicTTY Light Theme (macOS)" width="49%">
-  <img src="preview/overview.png" alt="adicTTY Tab Overview Dark (macOS)" width="49%">
+  <img src="preview/kli.png" alt="Kli answering a question about a source file in an adicTTY tab" width="85%">
+</p>
+
+## A quick tour
+
+### Every tab at a glance
+
+Press `F4` to see all open tabs and what each one is doing. Recent AI sessions are listed below them, ready to be resumed.
+
+<p align="center">
+  <img src="preview/overview.png" alt="Overview with three open tabs and the recent AI sessions" width="75%">
+</p>
+
+### Your agent, your skills
+
+Choose Claude, Copilot, Agy, OpenCode or Kli as the default agent. Then press `Cmd+Shift+S` (`Ctrl+Shift+S` on Linux) to pick a skill: adicTTY opens the agent and leaves the request written, waiting for your Enter.
+
+<p align="center">
+  <img src="preview/agents.png" alt="AI and Agents preferences with Kli selected" width="49%">
+  <img src="preview/skills.png" alt="Skill launcher listing three skills" width="49%">
+</p>
+
+### At home with terminal apps
+
+Editors, monitors and other full-screen programs work as you expect, with true color and mouse support.
+
+<p align="center">
+  <img src="preview/vi.png" alt="vi editing a Rust file" width="49%">
+  <img src="preview/btop.png" alt="btop showing processor, memory and disk usage" width="49%">
+</p>
+
+### Split it, color it
+
+Divide a tab into panes and choose one of the 18 built-in palettes, or add your own.
+
+<p align="center">
+  <img src="preview/light-split.png" alt="Three panes in the light Mint palette" width="49%">
+  <img src="preview/tokyo-night.png" alt="vi in the Tokyo Night palette" width="49%">
 </p>
 <p align="center">
-  <img src="preview/blue.png" alt="adicTTY Blue Palette (macOS)" width="49%">
-  <img src="preview/green.png" alt="adicTTY Green Palette (macOS)" width="49%">
+  <img src="preview/palettes.png" alt="Palette selection in the preferences" width="75%">
 </p>
-
-### Linux
-
-<p align="center">
-  <img src="preview/linux-light.png" alt="adicTTY on Linux Mint (Light)" width="49%">
-  <img src="preview/linux-dark.png" alt="adicTTY on Linux Mint (Dark)" width="49%">
-</p>
-
-## Philosophy
-
-- **Intuitive** — clean, distraction-free terminal surface with just the chrome you need
-- **Just enough configuration to feel at home** — palettes, fonts, cursor, scrolling, and shell behavior
-- **Simple and easy to use**
-- **Built around organizing your tabs** — name, color, assign startup commands, and restore important tabs effortlessly
 
 ## Features
 
-- **GPU-Accelerated Rendering**: Powered by GPUI (`gpui` + `gpui_platform`), `alacritty_terminal`, and `portable-pty`
-- **18 Built-in Palettes** (`.palette` INI format with Light / Dark / System variants & WCAG AA contrast):
-  - `Espresso`, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, `Catppuccin Mocha`, `Dracula`, `Monokai`, `Afterglow`, `Morada`, `Elio`, `iTerm2` (`BlackProfundo iTerm`), and `01-*` themes
-  - Custom `.palette` files supported from your user data directory (`adictty/palettes/`)
-- **Tab Organization & Restoration (`F2` / `F3`)**:
-  - Press `F2` (or right-click a tab) to give a tab a custom name, color swatch, startup command, or mark it as a **Startup Tab**
-  - Press `F3` to view, reorder, remove, and reopen saved Custom Tabs (`tabs.json`)
-- **Tab Overview (`F4`)**: Live grid preview of all open tabs
-- **Bundled Fira Code & Ligature Control**: Bundles **Fira Code** (`Regular`, `Medium`, `SemiBold`, `Bold`, `Light`) as the default terminal font on macOS and Linux (with pixel-snapped cells on Linux), plus a **Disable Ligatures** toggle in `Preferences → Text` (enabled by default)
-- **Split Panes**: Vertical/horizontal split panes (`Cmd+D` / `Cmd+Shift+D` on macOS, `Ctrl+Shift+D` / `Ctrl+Shift+E` on Linux/Windows), draggable split dividers (double-click to reset `50/50`), directional/cyclic focus navigation, and drag-a-tab onto the terminal canvas edges to split
-- **Detach / Reattach Tab Windows**: Pop a tab (or split group) out into a clean standalone terminal window (`Cmd+Alt+N` / `Ctrl+Alt+N`) and reattach it back to the main window (`Cmd+Alt+R` / `Ctrl+Alt+R`)
-- **Session & Activity Highlighting**:
-  - Tints the tab and headerbar during **SSH/remote** sessions and **root/admin** sessions
-  - Subtle wash over active tabs while a command is running
-  - Visual bell flash & background tab attention indicator
-- **Terminal Extras**:
-  - Regex / case-sensitive / whole-word / wrap-around **Find** bar (`Cmd+F` on macOS, `Ctrl+Shift+F` on Linux/Windows)
-  - **Copy on Select** toggle (`Preferences → Scrolling`), plus **Copy Last Output** from the context menu
-  - Full TUI mouse reporting (`?1000h`, `?1002h` drag, `?1003h` motion, `?1005h` UTF-8, `?1006h` SGR), focus reporting (`?1004h`), and `Option+Click` / `Alt+Click` prompt cursor positioning
-  - Clickable links (`Cmd+Click` on macOS, `Ctrl+Click` on Linux/Windows) for OSC 8 hyperlinks, URLs, `file://` URIs, and existing local file paths (including `:line:col`)
-  - Drag-and-drop files/folders onto the terminal (quotes paths automatically and prepends `cd ` for a folder on an empty prompt)
-  - Resize & zoom HUD indicator
-- **Internationalization (`po/*.po`)**:
-  - Embeds all 46 upstream translation files from `po/` and automatically detects the system locale
-- **AI & Coding Agents Integration** *(inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty))*:
-  - **Dedicated Preferences Tab (`AI & Agents`)**: Enable/disable AI features, choose your default CLI agent (`Claude`, `Copilot`, `Agy`, `OpenCode`, `Kli`) with live `PATH` detection, and configure every behavior below from one place
-  - **Live Agent Activity & Smart Tab Titles**: Opt-in hook integration (`adictty agent-hook`) for **Claude Code**, **GitHub Copilot CLI**, and **Agy** — plus heuristic PTY/title fallback — showing subtle `Working`, `Waiting`, `Done`, and `Error` status indicators in tabs, the headerbar, and `F4` Overview, and optionally adopting concise task titles without overriding custom tab names
-  - **Skill Launcher (`F6` / `Cmd+Shift+S` on macOS, `Ctrl+Shift+S` on Linux/Windows)**: Discovers `SKILL.md` skills across project, shared, and global directories (`~/.agents/skills`, `~/.claude/skills`, `~/.copilot/skills`) and launches them in **Stage Draft** (waits for the agent TUI and pastes the prompt via bracketed paste without submitting) or **Run Immediately** mode (Kli always stages, since `kli "prompt"` answers and exits), reusing an idle tab in the same directory when available
-  - **AI Session History (`Resume` & `Fork`)**: Automatically tracks AI agent sessions (`ai_sessions.json`) so you can **Resume** (`--resume` / `--continue`), **Fork** (`--fork-session` for Claude), or **Pin** recent sessions directly from `F4` Overview or the terminal context menu (Kli has no resume option yet, so it starts a new session in the same folder)
-  - **Optional Projects Sidebar (`Cmd+B` on macOS, `Ctrl+Shift+B` on Linux/Windows; Quick Search `Cmd+K` / `Ctrl+Shift+K` / `F5`)**: Off by default to keep the terminal minimal; enable it in `Preferences → AI & Agents` along with your **Workspace Folders** to group open tabs and recent AI sessions by project and collapsible **subtopics**, browse nested **sub-repositories** (`harness/` & `repos/`), reorder/color/hide projects, **create new projects**, and view/scaffold `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, and `README.md` docs (with CLI flags `--workspace-root`, `--context`, `--agent`)
+**Tabs and windows**
 
-### Themes & Palettes
+- Give a tab a name, a color and a startup command (`F2`), and reopen saved tabs later (`F3`).
+- Split panes vertically or horizontally, drag the dividers, or drop a tab on the edge of the terminal to split it.
+- Detach a tab into its own window and reattach it later.
+- Tabs change color in SSH and root sessions, and show when a command is running.
 
-<p align="center">
-  <img src="preview/preferences.png" alt="adicTTY Preferences — Appearance & Palettes" width="75%">
-</p>
+**AI agents**
+
+- Status in the tabs, the header and the overview: `Working`, `Waiting`, `Done` and `Error`. Claude Code, GitHub Copilot CLI and Agy can report it through optional hooks; for the others, it is inferred from the terminal output.
+- Skill launcher that finds `SKILL.md` files in the project and in `~/.agents/skills`, `~/.claude/skills` and `~/.copilot/skills`.
+- Session history to resume, fork (Claude only) or pin past sessions.
+- Optional projects sidebar (`Cmd+B` / `Ctrl+Shift+B`) that groups tabs and sessions by project. Turn it on in `Preferences → AI & Agents`.
+
+> **Kli:** skills are always left as a draft, because `kli "prompt"` answers and exits. Kli also has no resume option yet, so **Resume** starts a new session in the same folder.
+
+**Terminal**
+
+- Find with regular expressions, whole words and case matching.
+- Clickable links and file paths, including `file.rs:12:5`. Anything that could run a program asks first.
+- Pasted text is stripped of hidden control characters, and you are told when a program changes your clipboard.
+- Copy on select, copy the last output, and drag files in to paste their quoted paths.
+- Fira Code included, with optional ligatures.
+- Custom `.palette` files, loaded from the `adictty/palettes/` data folder.
+- Interface translated into dozens of languages, following the system language.
+
+## Platforms
+
+| System | Status |
+| ------ | ------ |
+| **macOS** | Main platform. The screenshots above were taken on it. |
+| **Linux** (Wayland and X11) | Supported by the code inherited from Velocitty, with `.deb`, `.rpm` and `.tar.gz` packaging. Not tested in this fork yet. |
+| **Windows** | Untested and incomplete. |
 
 ## Installation
 
-This fork has no prebuilt packages yet, so build it from source: see [Packaging (macOS)](#packaging-macos) and [Packaging (Linux)](#packaging-linux).
+There are no prebuilt packages yet. On a Mac, build the app and copy it to Applications:
 
-Homebrew and the packages on [the original's releases page](https://github.com/carlosxfelipe/velocitty/releases) install the version **without** Kli.
+```bash
+git clone https://github.com/pacmanalx/adictty.git
+cd adictty
+./build_mac.sh --no-dmg
+ditto adicTTY.app /Applications/adicTTY.app
+```
 
-## Building and Running with Rust
+You need the tools listed in [Prerequisites](#prerequisites). For Linux, see [Packaging (Linux)](#packaging-linux).
+
+adicTTY can be installed next to Velocitty, since each app has its own settings folder. On first launch, it copies the settings of an existing Velocitty and leaves the originals untouched.
+
+## Build and run
 
 ### Prerequisites
 
@@ -156,7 +169,7 @@ Optional flags:
 ./build_linux.sh --install    # Install locally into ~/.local
 ```
 
-### CLI Options
+## Command line
 
 Pass options directly to the compiled binary or via `cargo run -- ...`:
 
@@ -217,6 +230,16 @@ adictty [OPTIONS] [-- COMMAND...]
   - Among the built-in palettes, `Mint`, `Nord`, `Solarized`, `Tokyo Night`, and `iTerm2` include both `[Light]` and `[Dark]` variants; the remaining built-in palettes are dark-only.
   - adicTTY exports `COLORFGBG` at shell startup, answers `OSC 10` / `OSC 11` color queries, and repaints default foreground/background cells immediately when you switch themes. However, because `alacritty_terminal` (`0.26.0`) does not yet natively support **Mode 2031** (`CSI ? 2031 h` / `CSI ? 996 n` / `CSI ? 997 ; 1/2 n`) color-scheme change notifications, already-running TUI applications—as well as previously printed scrollback lines using explicit TrueColor RGB escapes—retain the colors chosen when they started until the app is restarted (or native Mode 2031 support lands upstream).
 
+## Credits
+
+adicTTY is a fork of [Velocitty](https://github.com/carlosxfelipe/velocitty) by **Carlos Felipe**, who rewrote [Linux Mint's Velocitty](https://github.com/xapp-project/velocitty) in Rust. The terminal is their work and that of the original authors. This fork adds Kli support, which is outside the scope of Carlos's project; if you do not use Kli, take a look at [the original](https://github.com/carlosxfelipe/velocitty).
+
+The AI integration was inspired by [webjoaoneto/velocitty](https://github.com/webjoaoneto/velocitty). The app is built on [GPUI](https://gpui.rs), `alacritty_terminal` and `portable-pty`.
+
+Versions follow the Velocitty release they are based on: `3.1.0+kli.1` is the first adicTTY version on top of Velocitty 3.1.0.
+
+To report a problem or contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
-Code: GPL-3.0-or-later (see [LICENSES/](LICENSES/)).
+GPL-3.0-or-later. See [LICENSES/](LICENSES/).
