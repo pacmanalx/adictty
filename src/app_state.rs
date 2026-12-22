@@ -63,7 +63,8 @@ actions!(
     ]
 );
 
-pub const APP_ID: &str = "velocitty";
+pub const APP_NAME: &str = "adicTTY";
+pub const APP_ID: &str = "adictty";
 
 pub(crate) fn base_window_options() -> WindowOptions {
     WindowOptions {
@@ -480,7 +481,7 @@ pub fn term_window_options(cols: u16, rows: u16, cx: &mut App) -> WindowOptions 
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         window_min_size: Some(size(px(420.0), px(260.0))),
         titlebar: Some(gpui::TitlebarOptions {
-            title: Some("Velocitty".into()),
+            title: Some(APP_NAME.into()),
             appears_transparent: true,
             traffic_light_position: Some(gpui::point(px(12.0), px(12.0))),
         }),

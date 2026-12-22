@@ -410,7 +410,7 @@ impl TermWindow {
         if let Some(tab) = self.active_focused_pane(cx) {
             window.set_window_title(&tab.read(cx).window_title);
         } else {
-            window.set_window_title("Velocitty");
+            window.set_window_title(crate::app_state::APP_NAME);
         }
     }
 

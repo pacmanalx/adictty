@@ -153,7 +153,7 @@ impl TerminalBackend {
         cmd.env("COLORFGBG", if scheme.is_dark { "15;0" } else { "0;15" });
         cmd.env("PROMPT_DIRTRIM", settings.prompt_folders.to_string());
         #[cfg(target_os = "macos")]
-        cmd.env("TERM_PROGRAM", "Velocitty");
+        cmd.env("TERM_PROGRAM", crate::app_state::APP_NAME);
         for (k, v) in extra_env {
             cmd.env(k, v);
         }
@@ -194,7 +194,7 @@ impl TerminalBackend {
         let term_for_thread = term.clone();
         let tx_for_thread = event_tx;
         thread::Builder::new()
-            .name("velocitty-pty-reader".into())
+            .name("adictty-pty-reader".into())
             .spawn(move || {
                 let mut parser: Processor = Processor::new();
                 let mut buf = [0u8; 32 * 1024];

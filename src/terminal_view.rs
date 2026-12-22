@@ -251,6 +251,7 @@ pub(crate) fn extract_ai_osc_title(raw: &str, cwd: &str) -> Option<String> {
             | "python"
             | "python3"
             | "velocitty"
+            | "adictty"
     ) {
         return None;
     }

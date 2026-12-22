@@ -274,10 +274,10 @@ const BUILTIN_PALETTES: &[(&str, &str)] = &[
 pub fn palette_dirs() -> Vec<PathBuf> {
     let mut dirs = vec![data_dir().join("palettes")];
     if let Some(home) = directories::BaseDirs::new().map(|d| d.home_dir().to_path_buf()) {
-        dirs.push(home.join(".local/share/velocitty/palettes"));
+        dirs.push(home.join(".local/share/adictty/palettes"));
     }
     #[cfg(target_os = "linux")]
-    dirs.push(PathBuf::from("/usr/share/velocitty/palettes"));
+    dirs.push(PathBuf::from("/usr/share/adictty/palettes"));
     dirs
 }
 
