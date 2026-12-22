@@ -323,6 +323,7 @@ mod tests {
                 "Search Projects",
                 "Session Subtopic",
                 "Window",
+                "Enter: stage draft · Tab: switch agent · Esc: close",
                 "Window Blur",
                 "Apply a translucent blur effect behind the terminal window",
                 "Background Opacity",

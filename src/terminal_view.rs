@@ -54,6 +54,8 @@ const AGENT_DRAFT_MAX_READY_MS: u64 = 1500;
 const AGENT_DRAFT_TIMEOUT_MS: u64 = 12_000;
 const AGENT_DRAFT_POLL_MS: u64 = 150;
 const ACTIVITY_WORKING_WINDOW_MS: u64 = 3_000;
+const ACTIVITY_RUN_GAP_MS: u64 = 1_000;
+const ACTIVITY_RUN_MIN_MS: u64 = 500;
 const ACTIVITY_JUST_SUBMITTED_MS: u64 = 1_500;
 const ACTIVITY_STARTUP_GRACE_MS: u64 = 900;
 const MAX_LAST_OUTPUT_ROWS: i32 = 10_000;
@@ -115,6 +117,43 @@ pub(crate) fn text_looks_like_approval_prompt(screen_tail: &str) -> bool {
     ]
     .iter()
     .any(|needle| lower.contains(needle))
+}
+
+/// When the program last wrote to the terminal, and since when without a pause.
+#[derive(Debug, Clone, Copy, Default)]
+struct OutputActivity {
+    run_started_at: Option<Instant>,
+    last_at: Option<Instant>,
+}
+
+impl OutputActivity {
+    fn record(&mut self, now: Instant) {
+        if !self.within(now, ACTIVITY_RUN_GAP_MS) {
+            self.run_started_at = Some(now);
+        }
+        self.last_at = Some(now);
+    }
+
+    fn within(&self, now: Instant, window_ms: u64) -> bool {
+        self.last_at
+            .is_some_and(|t| now.saturating_duration_since(t) < Duration::from_millis(window_ms))
+    }
+
+    /// `animates_idle`: the program also redraws in short blinks while it waits, so
+    /// only output that keeps coming counts as work.
+    fn is_working(&self, now: Instant, animates_idle: bool) -> bool {
+        if !animates_idle {
+            return self.within(now, ACTIVITY_WORKING_WINDOW_MS);
+        }
+        self.within(now, ACTIVITY_RUN_GAP_MS)
+            && self
+                .run_started_at
+                .zip(self.last_at)
+                .is_some_and(|(start, last)| {
+                    last.saturating_duration_since(start)
+                        >= Duration::from_millis(ACTIVITY_RUN_MIN_MS)
+                })
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -207,6 +246,7 @@ pub(crate) fn extract_ai_osc_title(raw: &str, cwd: &str) -> Option<String> {
             | "copilot"
             | "github copilot"
             | "opencode"
+            | "kli"
             | "node"
             | "python"
             | "python3"
@@ -321,7 +361,7 @@ pub struct TermTab {
     pub closing: bool,
     pub last_output: Option<String>,
     command_started_line: Option<i32>,
-    last_pty_output_at: Option<Instant>,
+    pty_output: OutputActivity,
     last_user_input_at: Option<Instant>,
     pending_command: Option<String>,
     pending_wakeup_gen: u64,
@@ -510,7 +550,7 @@ impl TermTab {
             closing: false,
             last_output: None,
             command_started_line: None,
-            last_pty_output_at: None,
+            pty_output: OutputActivity::default(),
             last_user_input_at: None,
             pending_command,
             pending_wakeup_gen: 0,
@@ -630,6 +670,25 @@ impl TermTab {
         .detach();
     }
 
+    /// Whether the launched agent is on screen and can take a pasted draft.
+    fn agent_tui_ready(&self) -> bool {
+        let mode = self.backend.mode();
+        if !mode.contains(TermMode::BRACKETED_PASTE) {
+            return false;
+        }
+        if mode.contains(TermMode::ALT_SCREEN) {
+            return true;
+        }
+        // Shells turn on bracketed paste too, so an inline TUI also has to be the
+        // foreground process, or the draft would land on the shell prompt.
+        self.agent_profile.is_some_and(|agent| {
+            agent.draws_inline()
+                && AgentProfile::from_command_line(
+                    &classify_pty(self.backend.pty_fd, self.backend.shell_pid).command_line,
+                ) == Some(agent)
+        })
+    }
+
     fn poll_pending_draft(&mut self, cx: &mut Context<Self>) -> bool {
         if self.pending_draft.is_none() || self.closing || self.shell_exited {
             self.clear_pending_draft();
@@ -645,8 +704,7 @@ impl TermTab {
             self.clear_pending_draft();
             return false;
         }
-        let mode = self.backend.mode();
-        if mode.contains(TermMode::ALT_SCREEN | TermMode::BRACKETED_PASTE) {
+        if self.agent_tui_ready() {
             let now = Instant::now();
             let ready_at = *self.draft_tui_ready_at.get_or_insert(now);
             let ready_elapsed = now.saturating_duration_since(ready_at);
@@ -835,13 +893,13 @@ impl TermTab {
         if metadata_changed {
             cx.emit(TermTabEvent::StateChanged);
         }
-        let recent_output = self
-            .last_pty_output_at
-            .is_some_and(|t| t.elapsed() < Duration::from_millis(ACTIVITY_WORKING_WINDOW_MS));
+        let animates_idle = AgentProfile::from_command_line(&self.session_state.command_line)
+            .is_some_and(AgentProfile::animates_idle);
+        let recent_output = self.pty_output.is_working(Instant::now(), animates_idle);
         let just_submitted = self
             .last_user_input_at
             .is_some_and(|t| t.elapsed() < Duration::from_millis(ACTIVITY_JUST_SUBMITTED_MS));
-        let used_with_output = self.used && self.last_pty_output_at.is_some();
+        let used_with_output = self.used && self.pty_output.last_at.is_some();
         let approval_prompt = self.session_state.kind != SessionKind::Idle
             && self.screen_looks_waiting_for_approval();
         let next = classify_agent_activity(
@@ -935,12 +993,7 @@ impl TermTab {
             } else if self.pending_draft.is_some() {
                 let now = Instant::now();
                 self.last_draft_wakeup_at = Some(now);
-                if self.draft_tui_ready_at.is_none()
-                    && self
-                        .backend
-                        .mode()
-                        .contains(TermMode::ALT_SCREEN | TermMode::BRACKETED_PASTE)
-                {
+                if self.draft_tui_ready_at.is_none() && self.agent_tui_ready() {
                     self.draft_tui_ready_at = Some(now);
                 }
             }
@@ -948,7 +1001,7 @@ impl TermTab {
                 || self.used
                 || self.session_state.kind != SessionKind::Idle
             {
-                self.last_pty_output_at = Some(Instant::now());
+                self.pty_output.record(Instant::now());
             }
             if self.settings.scroll_on_output {
                 self.backend.scroll_to_bottom();
@@ -974,13 +1027,7 @@ impl TermTab {
             && self.agent_profile.is_none()
             && next_state.kind == SessionKind::Active
         {
-            let cmd_token = next_state
-                .command_line
-                .split_whitespace()
-                .next()
-                .and_then(|s| s.rsplit('/').next())
-                .unwrap_or_default();
-            if let Some(profile) = AgentProfile::parse(cmd_token) {
+            if let Some(profile) = AgentProfile::from_command_line(&next_state.command_line) {
                 self.agent_profile = Some(profile);
             }
         }
@@ -3391,8 +3438,37 @@ mod tests {
             Some("Refactor parser".to_string())
         );
         assert_eq!(extract_ai_osc_title("claude", "/home/dev/app"), None);
+        assert_eq!(extract_ai_osc_title("kli", "/home/dev/app"), None);
         assert_eq!(extract_ai_osc_title("~/app", "/home/dev/app"), None);
         assert_eq!(extract_ai_osc_title("app", "/home/dev/app"), None);
+    }
+
+    #[test]
+    fn output_activity_ignores_idle_blinks_of_animated_agents() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+
+        // Kli waiting for a prompt: the mascot blinks for 150 ms every 3 s.
+        let mut idle = OutputActivity::default();
+        for blink in 0..4 {
+            for frame in [0, 150] {
+                let now = blink * 3_000 + frame;
+                idle.record(at(now));
+                assert!(!idle.is_working(at(now), true), "blink at {now} ms");
+            }
+        }
+        // Other programs keep the plain window.
+        assert!(idle.is_working(at(9_200), false));
+        assert!(!idle.is_working(at(12_200), false));
+
+        // Kli answering: frames keep coming, then stop.
+        let mut busy = OutputActivity::default();
+        for now in (0..=2_000).step_by(100) {
+            busy.record(at(now));
+            assert_eq!(busy.is_working(at(now), true), now >= 500, "{now} ms");
+        }
+        assert!(busy.is_working(at(2_900), true));
+        assert!(!busy.is_working(at(3_100), true));
     }
 
     #[test]
